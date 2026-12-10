@@ -118,3 +118,6 @@ footer a {
 .home-hero { text-align: center; }
 .home-hero figure { margin: 1em auto; }
 .home-hero img { display: block; margin: 0 auto; }
+
+/* News一覧: タイトルと日付の間に間隔 */
+li time { margin-left: 0.8em; color: #666; font-size: 0.9em; white-space: nowrap; }
