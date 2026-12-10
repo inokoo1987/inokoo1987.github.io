@@ -113,3 +113,8 @@ footer p {
 footer a {
   color: #888;
 }
+
+/* トップページ: 写真と名前を中央寄せ */
+.home-hero { text-align: center; }
+.home-hero figure { margin: 1em auto; }
+.home-hero img { display: block; margin: 0 auto; }
