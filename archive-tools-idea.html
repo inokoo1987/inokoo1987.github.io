@@ -17,28 +17,115 @@
 </nav>
 </header>
 <main>
-<h2>振ってアイデア</h2>
-<div>
-    <h3>振ってアイデア</h3>
+
+                <h2 class="section-title">振ってアイデア</h2>
+<div id="shaker-app" style="text-align: center; font-family: sans-serif; padding: 40px 20px; max-width: 400px; margin: 0 auto; background: #f9f9f9; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+    <h3 style="margin-bottom: 20px; color: #333;">振ってアイデア</h3>
     
     <!-- 起動・許可ボタン -->
-    <button>
+    <button id="start-btn" style="padding: 15px 30px; font-size: 18px; font-weight: bold; background-color: #0073aa; color: white; border: none; border-radius: 8px; cursor: pointer; transition: 0.2s;">
         タップしてスタート
     </button>
     
     <!-- 結果表示エリア -->
-    <div>
+    <div id="result-word" style="font-size: 48px; font-weight: bold; color: #e91e63; margin-top: 40px; min-height: 80px; display: flex; align-items: center; justify-content: center; transition: transform 0.1s;">
         ー
     </div>
     
-    <p>
+    <p id="status-msg" style="color: #666; font-size: 14px; margin-top: 30px;">
         ※スタート後、スマホを振ってください
     </p>
 </div>
+
+<script>
+(function() {
+    // 問いのワードリスト（ここを書き換えれば自由に変更できます）
+    const words = ["本当に？", "どういう意味？", "いつ？", "どこで？", "だれ？", "どうやって？", "なぜ？", "他には？", "どうするべき？", "これだけ？"];
+    
+    const startBtn = document.getElementById('start-btn');
+    const resultDiv = document.getElementById('result-word');
+    const statusMsg = document.getElementById('status-msg');
+    
+    let lastX = null, lastY = null, lastZ = null;
+    let threshold = 15; // 振りの感度（数値を小さくすると敏感になります）
+    let isClickable = true;
+
+    // ワードをランダムに変える関数
+    function changeWord() {
+        if (!isClickable) return;
+        isClickable = false;
+        
+        // 画面を一瞬動かす演出
+        resultDiv.style.transform = "scale(1.2)";
+        setTimeout(() => { resultDiv.style.transform = "scale(1)"; }, 100);
+        
+        const randomIndex = Math.floor(Math.random() * words.length);
+        resultDiv.innerText = words[randomIndex];
+        
+        // 連続誤作動防止のために0.5秒のクールダウン
+        setTimeout(() => { isClickable = true; }, 500);
+    }
+
+    // センサーのイベント処理
+    function handleMotion(event) {
+        let acceleration = event.accelerationIncludingGravity;
+        if (!acceleration) return;
+
+        let currentX = acceleration.x;
+        let currentY = acceleration.y;
+        let currentZ = acceleration.z;
+
+        if (lastX !== null) {
+            let deltaX = Math.abs(currentX - lastX);
+            let deltaY = Math.abs(currentY - lastY);
+            let deltaZ = Math.abs(currentZ - lastZ);
+
+            // 一定以上の揺れを検知したらワードを変更
+            if ((deltaX > threshold && deltaY > threshold) || (deltaX > threshold && deltaZ > threshold) || (deltaY > threshold && deltaZ > threshold)) {
+                changeWord();
+            }
+        }
+
+        lastX = currentX;
+        lastY = currentY;
+        lastZ = currentZ;
+    }
+
+    // スタートボタンを押した時の処理（iOS対策の許可申請）
+    startBtn.addEventListener('click', () => {
+        // iPhone (iOS 13以上) のための処理
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+            DeviceMotionEvent.requestPermission()
+                .then(permissionState => {
+                    if (permissionState === 'granted') {
+                        window.addEventListener('devicemotion', handleMotion);
+                        startBtn.style.display = 'none';
+                        statusMsg.innerText = "準備完了！スマホを振ってください。";
+                        changeWord();
+                    } else {
+                        alert('センサーの利用が拒否されました。設定を確認してください。');
+                    }
+                })
+                .catch(console.error);
+        } else {
+            // AndroidやPC、古いiOSなどの場合
+            window.addEventListener('devicemotion', handleMotion);
+            startBtn.style.display = 'none';
+            statusMsg.innerText = "準備完了！スマホを振ってください。（または画面タップでも変わります）";
+            changeWord();
+        }
+    });
+
+    // 振るのが面倒な時やPC検証用に、画面タップでも動くようにしておく
+    resultDiv.addEventListener('click', changeWord);
+})();
+</script>
+            
 </main>
 <footer>
 <p><a href="index.html">Home</a> | <a href="privacy-policy.html">プライバシーポリシー</a></p>
 <p>©2026 Kotaro INOUE. All Rights Reserved.</p>
 </footer>
+
 </body>
 </html>

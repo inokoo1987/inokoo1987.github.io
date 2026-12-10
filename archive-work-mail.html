@@ -17,39 +17,128 @@
 </nav>
 </header>
 <main>
-<h2>日付自動修正メールエディタ</h2>
-<div>
-    <div>
-        <h2>✉️ Gmail直結・日付自動修正エディタ</h2>
+
+                <h2 class="section-title">日付自動修正メールエディタ</h2>
+<div id="wp-gmail-editor-app">
+    <div class="app-container">
+        <h2>&#x2709;&#xfe0f; Gmail直結・日付自動修正エディタ</h2>
         
-        <div>
+        <div class="field">
             <label>宛先（省略可）</label>
-            <input>
+            <input type="text" id="wp-email-to" placeholder="example@university.ac.jp">
         </div>
 
-        <div>
+        <div class="field">
             <label>件名</label>
-            <input>
+            <input type="text" id="wp-email-subject" placeholder="【ご案内】次回の会議日程について">
         </div>
 
-        <div>
+        <div class="field">
             <label>本文（「4月1日(水)」や「4/1(水)」と打つと、自動で2026年の正しい曜日に直ります）</label>
-            <textarea></textarea>
+            <textarea id="wp-editor" placeholder="お疲れ様です。&#10;次回の打ち合わせですが、4月1日(水) 10:00からでいかがでしょうか。"></textarea>
         </div>
         
-        <div>
-            <button>🚀 Gmailを起動して自動入力</button>
+        <div class="btn-group">
+            <button type="button" id="wp-gmail-btn">&#x1f680; Gmailを起動して自動入力</button>
         </div>
         
-        <div>※「4/1(水)」や「04月01日(日)」などの入力も、自動で2026年の正しい曜日に修正されます。</div>
+        <div class="info">※「4/1(水)」や「04月01日(日)」などの入力も、自動で2026年の正しい曜日に修正されます。</div>
     </div>
 </div>
 
-<p></p>
+<style>
+    #wp-gmail-editor-app { margin: 20px 0; padding: 0; box-sizing: border-box; }
+    #wp-gmail-editor-app * { box-sizing: border-box; }
+    #wp-gmail-editor-app .app-container { background: #ffffff; padding: 25px; border-radius: 8px; border: 1px solid #e5e7eb; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: left !important; }
+    #wp-gmail-editor-app h2 { font-size: 18px !important; color: #1f2937 !important; margin-top: 0 !important; margin-bottom: 15px !important; border: none !important; padding: 0 !important; }
+    #wp-gmail-editor-app .field { margin-bottom: 15px !important; }
+    #wp-gmail-editor-app label { display: block !important; font-size: 13px !important; font-weight: bold !important; color: #4b5563 !important; margin-bottom: 4px !important; text-align: left !important; }
+    #wp-gmail-editor-app input[type="text"] { width: 100% !important; padding: 8px !important; box-sizing: border-box !important; border: 1px solid #d1d5db !important; border-radius: 6px !important; font-size: 14px !important; background: #ffffff !important; color: #1f2937 !important; height: auto !important; }
+    #wp-gmail-editor-app textarea { width: 100% !important; height: 250px !important; padding: 12px !important; box-sizing: border-box !important; border: 1px solid #d1d5db !important; border-radius: 6px !important; font-size: 15px !important; line-height: 1.6 !important; font-family: inherit !important; background: #ffffff !important; color: #1f2937 !important; }
+    #wp-gmail-editor-app textarea:focus, #wp-gmail-editor-app input:focus { outline: 2px solid #ea4335 !important; }
+    #wp-gmail-editor-app .btn-group { margin-top: 15px !important; display: flex !important; justify-content: flex-end !important; }
+    #wp-gmail-editor-app button { background: #ea4335 !important; color: white !important; border: none !important; padding: 12px 24px !important; border-radius: 6px !important; cursor: pointer !important; font-weight: bold !important; font-size: 14px !important; display: flex !important; align-items: center !important; gap: 8px !important; box-shadow: none !important; height: auto !important; }
+    #wp-gmail-editor-app button:hover { background: #d93025 !important; }
+    #wp-gmail-editor-app .info { font-size: 12px !important; color: #6b7280 !important; margin-top: 12px !important; border-top: 1px solid #e5e7eb !important; padding-top: 8px !important; line-height: 1.4 !important; }
+</style>
+
+<script>
+(function() {
+    function initGmailApp() {
+        const editor = document.getElementById('wp-editor');
+        const btn = document.getElementById('wp-gmail-btn');
+        if (!editor || !btn) return;
+
+        const days = ['日', '月', '火', '水', '木', '金', '土'];
+        const currentYear = 2026;
+
+        editor.addEventListener('input', function() {
+            let text = editor.value;
+            const startPos = editor.selectionStart;
+            const endPos = editor.selectionEnd;
+
+            // 【超安全化】全角/半角かっこを直接指定し、バグる原因の特殊コードを全廃
+            // パターン1: 〇月〇日(曜日) または 〇月〇日（曜日）
+            const regex1 = /(\d+)月(\d+)日[(\uff08]([日月火水木金土])[)\uff09]/g;
+            text = text.replace(regex1, function(match, month, day, enteredDay) {
+                const dateObj = new Date(currentYear, parseInt(month) - 1, parseInt(day));
+                if (!isNaN(dateObj.getTime())) {
+                    const correctDay = days[dateObj.getDay()];
+                    // 元々使われていたかっこの種類（全角か半角か）を判定して合わせる
+                    const hasZenKaku = match.indexOf('（') !== -1;
+                    return month + '月' + day + '日' + (hasZenKaku ? '（' : '(') + correctDay + (hasZenKaku ? '）' : ')');
+                }
+                return match;
+            });
+
+            // パターン2: 〇/〇(曜日) または 〇/〇（曜日）
+            const regex2 = /(\d+)\/(\d+)[(\uff08]([日月火水木金土])[)\uff09]/g;
+            text = text.replace(regex2, function(match, month, day, enteredDay) {
+                const dateObj = new Date(currentYear, parseInt(month) - 1, parseInt(day));
+                if (!isNaN(dateObj.getTime())) {
+                    const correctDay = days[dateObj.getDay()];
+                    const hasZenKaku = match.indexOf('（') !== -1;
+                    return month + '/' + day + (hasZenKaku ? '（' : '(') + correctDay + (hasZenKaku ? '）' : ')');
+                }
+                return match;
+            });
+
+            if (editor.value !== text) {
+                editor.value = text;
+                editor.setSelectionRange(startPos, endPos);
+            }
+        });
+
+        // Gmail起動処理
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const to = encodeURIComponent(document.getElementById('wp-email-to').value || '');
+            const subject = encodeURIComponent(document.getElementById('wp-email-subject').value || '');
+            const body = encodeURIComponent(editor.value || '');
+            
+            const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + to + '&su=' + subject + '&body=' + body;
+            window.open(gmailUrl, '_blank');
+        });
+    }
+
+    // WordPressの実行タイミングのズレを完全に防止
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGmailApp);
+    } else {
+        initGmailApp();
+    }
+})();
+</script>
+
+
+
+<p class="wp-block-paragraph"></p>
+            
 </main>
 <footer>
 <p><a href="index.html">Home</a> | <a href="privacy-policy.html">プライバシーポリシー</a></p>
 <p>©2026 Kotaro INOUE. All Rights Reserved.</p>
 </footer>
+
 </body>
 </html>

@@ -17,28 +17,156 @@
 </nav>
 </header>
 <main>
-<h2>リアルタイムストリーム</h2>
 
-
-
-<meta>
-<meta>
-<meta>
+                <h2 class="section-title">リアルタイムストリーム</h2>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>リアルタイム音声メモ</title>
-<div>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 16px;
+  background: #ffffff;
+  color: #292929;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+    "Yu Gothic", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+}
+
+#app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+h2 {
+  text-align: center;
+  color: #334155;
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 8px 0 24px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+button {
+  min-height: 48px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  color: #334155;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible, #memoArea:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#toggleBtn {
+  flex: 2;
+  min-width: 150px;
+  background: #315f8c;
+  color: #ffffff;
+  border-color: #315f8c;
+}
+
+#clearBtn { flex: 1; min-width: 75px; }
+
+#copyBtn {
+  flex: 1;
+  min-width: 90px;
+  color: #2563eb;
+  border-color: #93c5fd;
+  background: #ffffff;
+}
+
+#memoArea {
+  display: block;
+  width: 100%;
+  height: 50vh;
+  min-height: 300px;
+  padding: 16px;
+  background: #ffffff;
+  color: #292929;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 1.2rem;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+#memoArea::placeholder { color: #94a3b8; }
+
+#indicator {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 18px 0;
+}
+
+.help {
+  margin-top: 24px;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 5px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.help strong { color: #334155; }
+
+@media (max-width: 480px) {
+  body { padding: 8px; }
+  #app { padding: 12px; border-radius: 6px; }
+  h2 { font-size: 1.1rem; }
+  #memoArea { font-size: 1.1rem; min-height: 260px; }
+  button { padding: 10px 8px; }
+}
+</style>
+</head>
+<body>
+<div id="app">
   <h2>リアルタイム音声メモ</h2>
 
-  <div>
-    <button>🎙 録音開始</button>
-    <button>クリア</button>
-    <button>📋 コピー</button>
+  <div class="controls">
+    <button id="toggleBtn" type="button">&#x1f399; 録音開始</button>
+    <button id="clearBtn" type="button">クリア</button>
+    <button id="copyBtn" type="button">&#x1f4cb; コピー</button>
   </div>
 
-  <textarea></textarea>
+  <textarea id="memoArea"
+    placeholder="録音開始を押して話してください。認識した文章がここに表示されます。"
+    aria-label="音声メモ本文"></textarea>
 
-  <p>準備完了</p>
+  <p id="indicator" role="status" aria-live="polite">準備完了</p>
 
-  <div>
+  <div class="help">
     <strong>iPadでの使用方法</strong><br>
     SafariでHTTPSのページを開き、録音開始を押して
     マイクの使用を許可してください。<br>
@@ -47,11 +175,205 @@
   </div>
 </div>
 
-<p></p>
+<script>
+(() => {
+  const btn = document.getElementById("toggleBtn");
+  const clearBtn = document.getElementById("clearBtn");
+  const copyBtn = document.getElementById("copyBtn");
+  const area = document.getElementById("memoArea");
+  const status = document.getElementById("indicator");
+
+  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  let recognition = null;
+  let started = false;
+  let running = false;
+  let restarting = false;
+  let restartTimer = null;
+  let finalText = "";
+  let prefix = "";
+
+  function showStatus(message, color = "#64748b") {
+    status.textContent = message;
+    status.style.color = color;
+  }
+
+  function updateButton() {
+    btn.textContent = started ? "&#x23f9; 録音停止" : "&#x1f399; 録音開始";
+    btn.style.background = started ? "#b91c1c" : "#315f8c";
+    btn.style.borderColor = started ? "#b91c1c" : "#315f8c";
+  }
+
+  if (!Speech) {
+    btn.disabled = true;
+    showStatus(
+      "このブラウザでは音声認識を利用できません。iPadのキーボード音声入力、または対応ブラウザをお試しください。",
+      "#b91c1c"
+    );
+  } else {
+    recognition = new Speech();
+    recognition.lang = "ja-JP";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      running = true;
+      restarting = false;
+      showStatus("● 音声認識中...", "#b91c1c");
+    };
+
+    recognition.onresult = (event) => {
+      let interim = "";
+
+      for (let i = 0; i < event.results.length; i++) {
+        const result = event.results[i];
+        const text = result[0].transcript;
+
+        if (result.isFinal) {
+          if (i >= event.resultIndex) finalText += text;
+        } else {
+          interim += text;
+        }
+      }
+
+      area.value = prefix + finalText + interim;
+      area.scrollTop = area.scrollHeight;
+    };
+
+    recognition.onerror = (event) => {
+      const errors = {
+        "not-allowed": "マイクの使用が許可されていません。",
+        "service-not-allowed": "この環境では音声認識サービスを利用できません。",
+        "no-speech": "音声が検出されませんでした。",
+        "audio-capture": "マイクを利用できません。",
+        "network": "通信エラーです。ネットワークを確認してください。",
+        "aborted": "音声認識が中断されました。"
+      };
+
+      showStatus(errors[event.error] || "音声認識エラー: " + event.error, "#b91c1c");
+
+      if (event.error === "not-allowed" ||
+          event.error === "service-not-allowed") {
+        started = false;
+        running = false;
+        restarting = false;
+        clearTimeout(restartTimer);
+        updateButton();
+      }
+    };
+
+    recognition.onend = () => {
+      running = false;
+
+      if (!started) {
+        showStatus("停止中");
+        return;
+      }
+
+      clearTimeout(restartTimer);
+      restartTimer = setTimeout(() => {
+        if (!started || running || restarting) return;
+
+        try {
+          restarting = true;
+          recognition.start();
+        } catch (error) {
+          restarting = false;
+          started = false;
+          updateButton();
+          showStatus("再開できません。録音を停止して再度開始してください。", "#b91c1c");
+        }
+      }, 1000);
+    };
+
+    btn.addEventListener("click", () => {
+      if (started) {
+        started = false;
+        restarting = false;
+        clearTimeout(restartTimer);
+
+        try { recognition.stop(); } catch (error) {}
+
+        updateButton();
+        showStatus("停止中");
+        return;
+      }
+
+      prefix = area.value ? area.value.replace(/\s*$/, "") + "\n" : "";
+      finalText = "";
+      started = true;
+      restarting = false;
+      updateButton();
+
+      try {
+        recognition.start();
+      } catch (error) {
+        started = false;
+        updateButton();
+        showStatus("開始できません。少し待ってから再度お試しください。", "#b91c1c");
+      }
+    });
+  }
+
+  clearBtn.addEventListener("click", () => {
+    if (!confirm("画面のテキストをすべて消去しますか？")) return;
+
+    area.value = "";
+    prefix = "";
+    finalText = "";
+    showStatus("テキストを消去しました。");
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    if (!area.value.trim()) {
+      showStatus("コピーするテキストがありません。");
+      return;
+    }
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(area.value);
+        showStatus("&#x1f4cb; コピーしました！", "#2563eb");
+      } else {
+        area.focus();
+        area.select();
+        const success = document.execCommand("copy");
+
+        showStatus(
+          success ? "コピーしました！" :
+          "文章を選択しました。長押ししてコピーしてください。",
+          "#2563eb"
+        );
+      }
+    } catch (error) {
+      area.focus();
+      area.select();
+      showStatus("文章を選択しました。長押ししてコピーしてください。", "#2563eb");
+    }
+  });
+
+  window.addEventListener("pagehide", () => {
+    started = false;
+    clearTimeout(restartTimer);
+    if (recognition) {
+      try { recognition.stop(); } catch (error) {}
+    }
+  });
+})();
+</script>
+</body>
+</html>
+
+
+
+<p class="wp-block-paragraph"></p>
+            
 </main>
 <footer>
 <p><a href="index.html">Home</a> | <a href="privacy-policy.html">プライバシーポリシー</a></p>
 <p>©2026 Kotaro INOUE. All Rights Reserved.</p>
 </footer>
+
 </body>
 </html>

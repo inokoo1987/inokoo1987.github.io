@@ -17,53 +17,114 @@
 </nav>
 </header>
 <main>
-<h2>しつこいリマインド</h2>
-<div>
+
+                <h2 class="section-title">しつこいリマインド</h2>
+<div id="google-calendar-tool" style="max-width: 450px; margin: 0 auto; padding: 25px; font-family: sans-serif; border: 1px solid #e2e8f0; border-radius: 16px; background-color: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
     
-    <h2>Googleカレンダー・レポート逆算登録</h2>
+    <h2 style="font-size: 18px; color: #1a202c; margin-top: 0; margin-bottom: 20px; text-align: center; border-bottom: 2px solid #edf2f7; padding-bottom: 10px;">Googleカレンダー・レポート逆算登録</h2>
 
-    <div>
-        <label>レポート・課題のタイトル</label>
-        <input>
+    <div style="margin-bottom: 15px;">
+        <label for="g-task-title" style="display: block; font-size: 14px; font-weight: bold; color: #4a5568; margin-bottom: 6px;">レポート・課題のタイトル</label>
+        <input type="text" id="g-task-title" placeholder="例：日本文学演習レポート" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 15px;">
     </div>
 
-    <div>
-        <div>
-            <label>提出締切日</label>
-            <input>
+    <div style="display: flex; gap: 15px; margin-bottom: 25px;">
+        <div style="flex: 1;">
+            <label for="g-due-date" style="display: block; font-size: 14px; font-weight: bold; color: #4a5568; margin-bottom: 6px;">提出締切日</label>
+            <input type="date" id="g-due-date" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 15px;">
         </div>
-        <div>
-            <label>締切時間</label>
-            <input>
+        <div style="flex: 1;">
+            <label for="g-due-time" style="display: block; font-size: 14px; font-weight: bold; color: #4a5568; margin-bottom: 6px;">締切時間</label>
+            <input type="time" id="g-due-time" value="23:59" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e0; border-radius: 8px; font-size: 15px;">
         </div>
     </div>
 
-    <div>
-        <p>順番にボタンを押してカレンダーのマス目を埋めよう</p>
+    <div style="border-top: 1px solid #edf2f7; padding-top: 15px;">
+        <p style="font-size: 13px; font-weight: bold; color: #718096; margin-bottom: 15px; text-align: center;">順番にボタンを押してカレンダーのマス目を埋めよう</p>
         
-        <div>
-            <button>
-                📅 【10日前】執筆開始の目安を登録
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button onclick="syncToGoogle(10)" style="background-color: #fff; color: #1a73e8; border: 1px solid #dadce0; padding: 12px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; text-align: left; transition: background 0.2s;">
+                &#x1f4c5; 【10日前】執筆開始の目安を登録
             </button>
             
-            <button>
-                📅 【5日前】中間チェック（半分執筆）を登録
+            <button onclick="syncToGoogle(5)" style="background-color: #fff; color: #1a73e8; border: 1px solid #dadce0; padding: 12px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; text-align: left; transition: background 0.2s;">
+                &#x1f4c5; 【5日前】中間チェック（半分執筆）を登録
             </button>
             
-            <button>
-                📅 【前日】最終警告（推敲・見直し）を登録
+            <button onclick="syncToGoogle(1)" style="background-color: #fff; color: #1a73e8; border: 1px solid #dadce0; padding: 12px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; text-align: left; transition: background 0.2s;">
+                &#x1f4c5; 【前日】最終警告（推敲・見直し）を登録
             </button>
             
-            <button>
-                🚨 【当日】本当の提出締切枠を登録
+            <button onclick="syncToGoogle(0)" style="background-color: #1a73e8; color: white; border: none; padding: 14px; font-size: 15px; font-weight: bold; border-radius: 8px; cursor: pointer; text-align: center; box-shadow: 0 2px 4px rgba(26,115,232,0.3); margin-top: 5px;">
+                &#x1f6a8; 【当日】本当の提出締切枠を登録
             </button>
         </div>
     </div>
 </div>
+
+<script>
+function syncToGoogle(daysAgo) {
+    const titleInput = document.getElementById('g-task-title').value.trim();
+    const dateInput = document.getElementById('g-due-date').value;
+    const timeInput = document.getElementById('g-due-time').value;
+
+    if (!titleInput || !dateInput || !timeInput) {
+        alert('タイトル、締切日、締切時間をすべて入力してください。');
+        return;
+    }
+
+    const dueDateTime = new Date(`${dateInput}T${timeInput}:00`);
+    let targetStart = new Date(dueDateTime.getTime() - daysAgo * 24 * 60 * 60 * 1000);
+    let targetEnd = new Date(targetStart.getTime() + 60 * 60 * 1000); // 1時間の予定枠
+
+    let summary = '';
+    let desc = '';
+
+    // 日数に応じた予定の作成
+    if (daysAgo === 10) {
+        targetStart.setHours(9, 0, 0); 
+        targetEnd.setHours(10, 0, 0);
+        summary = `【レポート目安】${titleInput} の執筆開始`;
+        desc = `提出10日前です。そろそろ最初の一歩を踏み出しましょう。まずは文献集めや構成案作成から！`;
+    } else if (daysAgo === 5) {
+        targetStart.setHours(12, 0, 0); 
+        targetEnd.setHours(13, 0, 0);
+        summary = `【レポート目安】${titleInput} 半分完了目標`;
+        desc = `提出5日前です。全体の半分程度（50%）は書き進めておきたいタイミングです。`;
+    } else if (daysAgo === 1) {
+        targetStart.setHours(21, 0, 0); 
+        targetEnd.setHours(22, 0, 0);
+        summary = `【最終警告】明日は ${titleInput} 提出日`;
+        desc = `提出前日の夜です。文字数の確認、引用文献の書式チェック、誤字脱字の推敲を。`;
+    } else if (daysAgo === 0) {
+        targetStart = new Date(dueDateTime.getTime() - 60 * 60 * 1000); // 締切1時間前
+        targetEnd = dueDateTime;
+        summary = `【提出締切】${titleInput} 締切時刻`;
+        desc = `本日締切です！サーバーの混雑なども考慮し、余裕を持って提出を完了させてください。`;
+    }
+
+    // Google用の日付フォーマット (YYYYMMDDTHHMMSSZ)
+    function toGDate(date) {
+        return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    }
+
+    // URLを組み立てて別タブで開く
+    const googleUrl = 'https://calendar.google.com/calendar/render'
+        + '?action=TEMPLATE'
+        + `&text=${encodeURIComponent(summary)}`
+        + `&dates=${toGDate(targetStart)}/${toGDate(targetEnd)}`
+        + `&details=${encodeURIComponent(desc)}`
+        + '&sf=true&output=xml';
+
+    window.open(googleUrl, '_blank');
+}
+</script>
+            
 </main>
 <footer>
 <p><a href="index.html">Home</a> | <a href="privacy-policy.html">プライバシーポリシー</a></p>
 <p>©2026 Kotaro INOUE. All Rights Reserved.</p>
 </footer>
+
 </body>
 </html>

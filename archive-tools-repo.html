@@ -17,36 +17,125 @@
 </nav>
 </header>
 <main>
-<h2>レポつぶ</h2>
-<div>
+
+                <h2 class="section-title">レポつぶ</h2>
+<div id="tweet-report-tool" style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: sans-serif; border: 1px solid #e1e8ed; border-radius: 12px; background-color: #fff;">
     
     <!-- 入力エリア -->
-    <div>
-        <textarea></textarea>
-        <div>
-            <span>0 / 140</span>
-            <button>リストに追加</button>
+    <div style="margin-bottom: 20px;">
+        <textarea id="tweet-input" rows="4" placeholder="ここにレポートの断片をツイート風に（140字以内）書き留めてください..." style="width: 100%; width: -webkit-fill-available; box-sizing: border-box; padding: 12px; border: 1px solid #ccc; border-radius: 8px; resize: none; font-size: 16px; font-family: inherit;"></textarea>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+            <span id="char-counter" style="font-size: 14px; color: #657786;">0 / 140</span>
+            <button id="add-btn" style="background-color: #1da1f2; color: #fff; border: none; padding: 8px 16px; font-size: 14px; font-weight: bold; border-radius: 20px; cursor: pointer;">リストに追加</button>
         </div>
     </div>
 
     <!-- 一覧表示エリア -->
-    <div>
-        <h3>作成したパーツ一覧</h3>
-        <ul>
+    <div style="margin-bottom: 20px;">
+        <h3 style="font-size: 16px; color: #14171a; margin-bottom: 10px; border-bottom: 1px solid #e1e8ed; padding-bottom: 5px;">作成したパーツ一覧</h3>
+        <ul id="tweet-list" style="list-style: none; padding: 0; margin: 0;">
             <!-- ここに要素が追加されます -->
         </ul>
     </div>
 
     <!-- まとめコピーエリア -->
-    <div>
-        <button>すべての文章をまとめてコピー</button>
-        <p>クリップボードにコピーしました！</p>
+    <div style="border-top: 2px dashed #e1e8ed; padding-top: 20px; text-align: center;">
+        <button id="copy-all-btn" style="background-color: #107c41; color: #fff; border: none; padding: 10px 20px; font-size: 15px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%;">すべての文章をまとめてコピー</button>
+        <p id="copy-message" style="color: #28a745; font-size: 14px; margin-top: 8px; display: none;">クリップボードにコピーしました！</p>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('tweet-input');
+    const counter = document.getElementById('char-counter');
+    const addBtn = document.getElementById('add-btn');
+    const list = document.getElementById('tweet-list');
+    const copyAllBtn = document.getElementById('copy-all-btn');
+    const copyMessage = document.getElementById('copy-message');
+
+    let tweets = [];
+
+    // 文字数カウント (140字を超えたら赤字にする)
+    input.addEventListener('input', function() {
+        const len = input.value.length;
+        counter.textContent = `${len} / 140`;
+        if (len > 140) {
+            counter.style.color = '#e0245e';
+            addBtn.style.opacity = '0.5';
+            addBtn.style.cursor = 'not-allowed';
+        } else {
+            counter.style.color = '#657786';
+            addBtn.style.opacity = '1';
+            addBtn.style.cursor = 'pointer';
+        }
+    });
+
+    // リストに追加ボタンの処理
+    addBtn.addEventListener('click', function() {
+        const text = input.value.trim();
+        if (!text) return;
+        if (text.length > 140) {
+            alert('140文字を超えています。');
+            return;
+        }
+
+        tweets.push(text);
+        renderList();
+
+        // 入力欄のリセット
+        input.value = '';
+        counter.textContent = '0 / 140';
+    });
+
+    // リストの描画と削除機能
+    function renderList() {
+        list.innerHTML = '';
+        tweets.forEach((tweet, index) => {
+            const li = document.createElement('li');
+            li.style.cssText = 'background-color: #f8f9fa; border: 1px solid #e1e8ed; border-radius: 8px; padding: 12px; margin-bottom: 8px; position: relative; font-size: 15px; color: #14171a; word-break: break-all;';
+            li.textContent = tweet;
+
+            // 削除ボタン
+            const delBtn = document.createElement('button');
+            delBtn.textContent = '×';
+            delBtn.style.cssText = 'position: absolute; right: 8px; top: 8px; background: none; border: none; color: #aab8c2; font-size: 18px; cursor: pointer; padding: 0 4px;';
+            delBtn.addEventListener('click', function() {
+                tweets.splice(index, 1);
+                renderList();
+            });
+
+            li.appendChild(delBtn);
+            list.appendChild(li);
+        });
+    }
+
+    // まとめてコピー機能（改行で繋いでコピー）
+    copyAllBtn.addEventListener('click', function() {
+        if (tweets.length === 0) {
+            alert('コピーする文章がありません。');
+            return;
+        }
+
+        const combinedText = tweets.join('\n\n');
+        
+        navigator.clipboard.writeText(combinedText).then(function() {
+            copyMessage.style.display = 'block';
+            setTimeout(() => {
+                copyMessage.style.display = 'none';
+            }, 2000);
+        }).catch(function(err) {
+            alert('コピーに失敗しました。手動で選択してください。');
+        });
+    });
+});
+</script>
+            
 </main>
 <footer>
 <p><a href="index.html">Home</a> | <a href="privacy-policy.html">プライバシーポリシー</a></p>
 <p>©2026 Kotaro INOUE. All Rights Reserved.</p>
 </footer>
+
 </body>
 </html>
