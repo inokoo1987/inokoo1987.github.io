@@ -17,19 +17,41 @@
 </nav>
 </header>
 <main>
-<h2>エッセイ</h2><ul><li><a href="post-gengoka.html">「言語化」の成否は好悪が決める　香西秀信（2026）『修辞的思考　論理でとらえきれぬもの』（ちくま学芸文庫）</a><time>2026年12月23日</time><div>2026年の「新語・流行語大賞」で「言語化」がトップ10入りしたという。「言語化」という言葉は、数年前から耳に入っていたし、今更感がないわけではない。おそらく、「言語化」の意味は、「言語化」するということだけでない。ここで言う「言語化」とは、言葉で捉えられていないものを、誰かに言語化してもらい、そこ […]</div></li>
-<li><a href="post-github.html">GitHubにサイトを移す</a><time>2026年12月10日</time><div>少し前、PHPの脆弱性がニュースとなった。PHPは僕にとって「PHP新書」のみを指していたのだった。そんなレベルなのでニュースを見ても、自分のこととして捉えられなかった。しかし、「PHPの脆弱性」という言葉とともに「Wordpress」も聞かれるようになると、いよいよ不安な気持ちになってきた。僕の以前のサイトは、 […]</div></li>
-<li><a href="post-katari.html">語りの可能性　小砂川チト『ゾンビ回収婦』（講談社）</a><time>2026年8月11日</time><div>小砂川チトの『ゾンビ回収婦』は、第175回芥川賞受賞作である。芥川賞受賞に際して選考委員から「混沌の中を貫くスピード感にさらわれ、気づくと自分も瓦礫の一部になっていた」（小川洋子）、「新奇な世界を、さまざまな読み方を呼び […]</div></li>
-<li><a href="post-burgerking.html">バーガーキング</a><time>2026年7月19日</time><div>土曜日の11時半、バーガーキングを訪れた。 バーガーキングを食べるのはおよそ３年ぶり。バーガーキングは、ハンバーガーチェーンという認識でしかなく、食べに行く店というよりたまたま入る店であった。 だが今回は食べに行こうと思 […]</div></li>
-<li><a href="post-ashida.html">アシダ音響のヘッドセット</a><time>2026年7月11日</time><div>コロナ以降、オンラインでやりとりすることが増えた。そのことでどんなヘッドセットやイヤホンを使うという問題が発生したわけだが、僕はアシダ音響（ASHIDAVOX）のMT-669CTに落ち着いた。 これのいいところは、①有線 […]</div></li></ul>
-<details>
-<summary>過去のエッセイ（2件）</summary>
-<ul><li><a href="post-sakusha.html">作者を捉える　「漱石を読みなおす」（ちくま新書）</a><time>2026年7月10日</time><div>小森陽一と言えば、大学で近・現代文学を専攻した人ならもれなく知っているような、いわばスター研究者である。文学部に入学したばかりの何も知らない大学生が、有名という理由のみで小森の本を手に取り、彼の批評理論を用いた鮮やかな分 […]</div></li>
-<li><a href="post-giron.html">本質的な議論の先に　香西秀信『反論の技術――その意義と訓練方法』（明治図書）</a><time>2026年7月7日</time><div>最近、ちくま学芸文庫に香西秀信の『修辞的思考――論理でとらえきれぬもの』が入った。『修辞的思考』は明治図書で出版され、長らく品切れ・絶版となっていたもので、今回、版元を替えて刊行された形である。 『修辞的思考』はまだ購入 […]</div></li></ul>
-</details>
-
-
-<p></p>
+<h2>エッセイ</h2>
+<p class="filters"><button class="on" onclick="filterTag(this,'all')">すべて</button><button onclick="filterTag(this,'書評')">書評</button><button onclick="filterTag(this,'日常')">日常</button></p>
+<div id="essay-list">
+<h3>2026年12月</h3>
+<ul>
+<li data-tag="書評"><a href="post-gengoka.html">「言語化」の成否は好悪が決める　香西秀信（2026）『修辞的思考　論理でとらえきれぬもの』（ちくま学芸文庫）</a><time>12月23日</time> <span class="tag">書評</span><div>2026年の「新語・流行語大賞」で「言語化」がトップ10入りしたという。「言語化」という言葉は、数年前から耳に入っていたし、今更感がないわけではない。おそらく、「言語化」の意味は、「言語化」するということだけでない。ここで言う「言語化」とは、言葉で捉えられていないものを、誰かに言語化してもらい、そこ […]</div></li>
+<li data-tag="日常"><a href="post-github.html">GitHubにサイトを移す</a><time>12月10日</time> <span class="tag">日常</span><div>少し前、PHPの脆弱性がニュースとなった。PHPは僕にとって「PHP新書」のみを指していたのだった。そんなレベルなのでニュースを見ても、自分のこととして捉えられなかった。しかし、「PHPの脆弱性」という言葉とともに「Wordpress」も聞かれるようになると、いよいよ不安な気持ちになってきた。僕の以前のサイトは、 […]</div></li>
+</ul>
+<h3>2026年8月</h3>
+<ul>
+<li data-tag="書評"><a href="post-katari.html">語りの可能性　小砂川チト『ゾンビ回収婦』（講談社）</a><time>8月11日</time> <span class="tag">書評</span><div>小砂川チトの『ゾンビ回収婦』は、第175回芥川賞受賞作である。芥川賞受賞に際して選考委員から「混沌の中を貫くスピード感にさらわれ、気づくと自分も瓦礫の一部になっていた」（小川洋子）、「新奇な世界を、さまざまな読み方を呼び […]</div></li>
+</ul>
+<h3>2026年7月</h3>
+<ul>
+<li data-tag="日常"><a href="post-burgerking.html">バーガーキング</a><time>7月19日</time> <span class="tag">日常</span><div>土曜日の11時半、バーガーキングを訪れた。 バーガーキングを食べるのはおよそ３年ぶり。バーガーキングは、ハンバーガーチェーンという認識でしかなく、食べに行く店というよりたまたま入る店であった。 だが今回は食べに行こうと思 […]</div></li>
+<li data-tag="日常"><a href="post-ashida.html">アシダ音響のヘッドセット</a><time>7月11日</time> <span class="tag">日常</span><div>コロナ以降、オンラインでやりとりすることが増えた。そのことでどんなヘッドセットやイヤホンを使うという問題が発生したわけだが、僕はアシダ音響（ASHIDAVOX）のMT-669CTに落ち着いた。 これのいいところは、①有線 […]</div></li>
+<li data-tag="書評"><a href="post-sakusha.html">作者を捉える　「漱石を読みなおす」（ちくま新書）</a><time>7月10日</time> <span class="tag">書評</span><div>小森陽一と言えば、大学で近・現代文学を専攻した人ならもれなく知っているような、いわばスター研究者である。文学部に入学したばかりの何も知らない大学生が、有名という理由のみで小森の本を手に取り、彼の批評理論を用いた鮮やかな分 […]</div></li>
+<li data-tag="書評"><a href="post-giron.html">本質的な議論の先に　香西秀信『反論の技術――その意義と訓練方法』（明治図書）</a><time>7月7日</time> <span class="tag">書評</span><div>最近、ちくま学芸文庫に香西秀信の『修辞的思考――論理でとらえきれぬもの』が入った。『修辞的思考』は明治図書で出版され、長らく品切れ・絶版となっていたもので、今回、版元を替えて刊行された形である。 『修辞的思考』はまだ購入 […]</div></li>
+</ul>
+</div>
+<script>
+function filterTag(btn, tag) {
+  document.querySelectorAll('.filters button').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  document.querySelectorAll('#essay-list li').forEach(function(li){
+    li.style.display = (tag === 'all' || li.dataset.tag === tag) ? '' : 'none';
+  });
+  document.querySelectorAll('#essay-list h3').forEach(function(h){
+    var ul = h.nextElementSibling;
+    var any = Array.prototype.some.call(ul.children, function(li){ return li.style.display !== 'none'; });
+    h.style.display = any ? '' : 'none';
+    ul.style.display = any ? '' : 'none';
+  });
+}
+</script>
 </main>
 <footer>
 <p><a href="index.html">Home</a> | <a href="privacy-policy.html">プライバシーポリシー</a></p>
